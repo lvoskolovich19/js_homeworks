@@ -1,185 +1,471 @@
-const CONFIG = {
-  min: 0,
-  max: 10000,
-  step: 100,
-  minGap: 500,
-}
+// const CONFIG = {
+//   min: 0,
+//   max: 10000,
+//   step: 100,
+//   minGap: 500,
+// }
 
-function clamp(value, min = CONFIG.min, max = CONFIG.max) {
-  return Math.min(Math.max(value, min), max);
-}
+// function clamp(value, min = CONFIG.min, max = CONFIG.max) {
+//   return Math.min(Math.max(value, min), max);
+// }
 
-function roundToStep(value, step = CONFIG.step, min = CONFIG.min) {
-  return Math.round((value - min) / step) * step + min;
-}
+// function roundToStep(value, step = CONFIG.step, min = CONFIG.min) {
+//   return Math.round((value - min) / step) * step + min;
+// }
 
-function valueToPercent(value, min = CONFIG.min, max = CONFIG.max) {
-  return ((value - min) / (max - min)) * 100;
-}
+// function valueToPercent(value, min = CONFIG.min, max = CONFIG.max) {
+//   return ((value - min) / (max - min)) * 100;
+// }
 
-function percentToValue(percent, min = CONFIG.min, max = CONFIG.max) {
-  return min + (percent / 100) * (max - min);
-}
+// function percentToValue(percent, min = CONFIG.min, max = CONFIG.max) {
+//   return min + (percent / 100) * (max - min);
+// }
 
-function createState(config) {
-  return { from: config.min, to: config.max };
-}
+// function createState(config) {
+//   return { from: config.min, to: config.max };
+// }
 
-function updateState(state, thumb, rawvalue, config) {
-  const value = roundToStep(rawvalue, config.step, config.min);
+// function updateState(state, thumb, rawvalue, config) {
+//   const value = roundToStep(rawvalue, config.step, config.min);
 
-  if (thumb === 'from') {
-    const from = clamp(value, config.min, state.to - config.minGap);
+//   if (thumb === 'from') {
+//     const from = clamp(value, config.min, state.to - config.minGap);
 
-    return { ...state, from };
+//     return { ...state, from };
+//   }
+
+//   const to = clamp(value, state.from + config.minGap, config.max)
+
+//   return { ...state, to };
+// }
+
+// function getElements(root) {
+//   return {
+//     track: root.querySelector('.rangeSlider__track'),
+//     fill: root.querySelector('.rangeSlider__fill'),
+//     thumbs: {
+//       from: root.querySelector('[data-thumb="from"]'),
+//       to: root.querySelector('[data-thumb="to"]')
+//     },
+//     inputs: {
+//       from: root.querySelector('[data-input="from"]'),
+//       to: root.querySelector('[data-input="to"]'),
+//     }
+//   }
+// }
+
+// function render(elements, state, config) {
+//   const fromPercent = valueToPercent(state.from, config.min, config.max);
+//   const toPercent = valueToPercent(state.to, config.min, config.max);
+
+//   elements.thumbs.from.style.left = fromPercent + '%'
+//   elements.thumbs.to.style.left = toPercent + '%'
+
+//   elements.fill.style.left = fromPercent + '%'
+//   elements.fill.style.width = toPercent - fromPercent + '%'
+
+//   elements.inputs.from.value = state.from
+//   elements.inputs.to.value = state.to
+
+//   elements.thumbs.from.setAttribute("aria-valuenow", state.from)
+//   elements.thumbs.to.setAttribute("aria-valuenow", state.to)
+// }
+
+// function getValueFromPointer(event, track, config) {
+//   const rect = track.getBoundingClientRect();
+//   const x = event.clientX - rect.left;
+//   const percent = clamp((x / rect.width) * 100, 0, 100);
+
+//   return percentToValue(percent, config.min, config.max);
+// }
+
+// function getClosestThumb(state, value) {
+//   const distanceToFrom = Math.abs(value - state.from);
+//   const distanceToTo = Math.abs(value - state.to);
+
+//   return distanceToFrom <= distanceToTo ? 'from' : 'to'
+// }
+
+// function initRangeSlider(root, config, onChange) {
+//   const elements = getElements(root);
+//   let state = createState(config);
+
+//   const arr = ['from', 'to'];
+
+//   function commit(newState) {
+//     state = newState;
+//     render(elements, state, config);
+//     if (onChange) onChange(state);
+//   }
+
+//   function setValue(thumb, rawValue) {
+//     commit(updateState(state, thumb, rawValue, config));
+//   }
+
+//   arr.forEach((thumb) => {
+//     elements.thumbs[thumb].setAttribute('aria-valuemin', config.min)
+//     elements.thumbs[thumb].setAttribute('aria-valuemax', config.max)
+//   })
+
+//   arr.forEach((thumb) => {
+//     const thumbElem = elements.thumbs[thumb];
+
+//     thumbElem.addEventListener('pointerdown', (e) => {
+//       e.preventDefault();
+//       thumbElem.setPointerCapture(e.pointerId);
+//       thumbElem.classList.add('isActive');
+//       thumbElem.focus();
+//     })
+
+//     thumbElem.addEventListener('pointermove', (e) => {
+//       if (!thumbElem.hasPointerCapture(e.pointerId)) return;
+
+//       setValue(thumb, getValueFromPointer(e, elements.track, config))
+//     })
+
+//     thumbElem.addEventListener('pointerup', (e) => {
+//       thumbElem.releasePointerCapture(e.pointerId);
+//       thumbElem.classList.remove('isActive');
+//     })
+
+//     thumbElem.addEventListener('keydown', (e) => {
+//       let delta = 0;
+//       if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = config.step;
+//       if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -config.step;
+//       if (delta === 0) return;
+
+//       e.preventDefault();
+//       setValue(thumb, state[thumb] + delta)
+//     })
+//    })
+
+//     elements.track.addEventListener('pointerdown', (e) => {
+//       if (e.target !== elements.track && e.target !== elements.fill) return;
+
+//       const value = getValueFromPointer(e, elements.track, config);
+//       setValue(getClosestThumb(state, value), value);
+//   })
+
+//   arr.forEach((thumb) => {
+//     const input = elements.inputs[thumb];
+//     input.min = config.min;
+//     input.max = config.max;
+//     input.step = config.step;
+
+//     input.addEventListener('change', () => {
+//     const number = Number(input.value);
+//     if (input.value === '' || Number.isNaN(number)) {
+
+//       return;
+//     }
+//     setValue(thumb, number);
+//   })
+// })
+
+// commit(state);
+
+// return {
+//   setValueValues: function(from, to) {
+//     let next = createState(config);
+//     next = updateState(next, 'to', to, config);
+//     next = updateState(next, 'from', from, config);
+//     commit(next)
+//   }
+//  }
+// }
+
+// const output = document.querySelector('#result');
+
+// const priceSlider = initRangeSlider(
+//   document.querySelector('#price-slider'),
+//   CONFIG,
+//   function (values) {
+//     output.textContent = values.from + ' - ' + values.to + ' грн.'
+//   }
+// )
+
+
+// class Approach start
+
+class RangeSlider {
+  static defaults = {
+    min: 0,
+    max: 100,
+    step: 1,
+    minGap: 0,
   }
 
-  const to = clamp(value, state.from + config.minGap, config.max)
+    static clamp(
+      value,
+       min = RangeSlider.defaults.min,
+       max = RangeSlider.defaults.max
+      ) {
+      return Math.min(Math.max(value, min), max);
+    }
 
-  return { ...state, to };
-}
+    static roundToStep(
+      value, 
+      step = RangeSlider.defaults.step, 
+      min = RangeSlider.defaults.min
+    ) {
+      return Math.round((value - min) / step) * step + min;
+    }
 
-function getElements(root) {
-  return {
-    track: root.querySelector('.rangeSlider__track'),
-    fill: root.querySelector('.rangeSlider__fill'),
-    thumbs: {
-      from: root.querySelector('[data-thumb="from"]'),
-      to: root.querySelector('[data-thumb="to"]')
-    },
-    inputs: {
-      from: root.querySelector('[data-input="from"]'),
-      to: root.querySelector('[data-input="to"]'),
+    static valueToPercent(
+      value, 
+      min = RangeSlider.defaults.min, 
+      max = RangeSlider.defaults.max
+    ) {
+      return ((value - min) / (max - min)) * 100;
+    }
+
+    static percentToValue(
+      percent, 
+      min = RangeSlider.defaults.min, 
+      max = RangeSlider.defaults.max
+    ) {
+      return min + (percent / 100) * (max - min);
+    }
+
+    #config;
+    #elements;
+    #state;
+    #onChange;
+
+    constructor(root, options = {}) {
+      if(!root) {
+        throw new Error('RangeSlider: root not found');
+      }
+
+      const { onChange, ...config } = options;
+
+      this.#config = { ...RangeSlider.defaults, ...config };
+      this.#onChange = onChange;
+      this.#state = {
+         from: this.#config.min,
+          to: this.#config.max
+         };
+      this.#elements = this.#findElements(root);
+
+      this.#setupAttributes();
+      this.#bindEvents();
+      this.#update();
+    }
+
+    get values() {
+      return { ...this.#state };
+    }
+
+    setValues(from, to) {
+      this.#state = {
+        from: this.#config.min,
+        to: this.#config.max
+      };
+      this.#applyValue('to', to);
+      this.#applyValue('from', from);
+      this.#update();
+    }
+
+    destroy(){
+      this.#unbindEvents();
+    }
+
+    #findElements(root) {
+      return {
+      track: root.querySelector('.rangeSlider__track'),
+      fill: root.querySelector('.rangeSlider__fill'),
+      thumbs: {
+        from: root.querySelector('[data-thumb="from"]'),
+        to: root.querySelector('[data-thumb="to"]')
+      },
+      inputs: {
+        from: root.querySelector('[data-input="from"]'),
+        to: root.querySelector('[data-input="to"]'),
+    }
+   }
+  }
+
+  #setupAttributes() {
+    const { min, max, step } = this.#config;
+    const { thumbs, inputs } = this.#elements;
+
+    for( const thumb of ['from', 'to'] ) {
+    thumbs[thumb].setAttribute('aria-valuemin', min);
+    thumbs[thumb].setAttribute('aria-valuemax', max);
+    inputs[thumb].min = min;
+    inputs[thumb].max = max;
+    inputs[thumb].step = step;
     }
   }
-}
 
-function render(elements, state, config) {
-  const fromPercent = valueToPercent(state.from, config.min, config.max);
-  const toPercent = valueToPercent(state.to, config.min, config.max);
+  #applyValue(thumb, rawValue) {
+    const { min, max, step, minGap } = this.#config;
+    const value = RangeSlider.roundToStep(rawValue, step, min);
 
-  elements.thumbs.from.style.left = fromPercent + '%'
-  elements.thumbs.to.style.left = toPercent + '%'
-
-  elements.fill.style.left = fromPercent + '%'
-  elements.fill.style.width = toPercent - fromPercent + '%'
-
-  elements.inputs.from.value = state.from
-  elements.inputs.to.value = state.to
-
-  elements.thumbs.from.setAttribute("aria-valuenow", state.from)
-  elements.thumbs.to.setAttribute("aria-valuenow", state.to)
-}
-
-function getValueFromPointer(event, track, config) {
-  const rect = track.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const percent = clamp((x / rect.width) * 100, 0, 100);
-
-  return percentToValue(percent, config.min, config.max);
-}
-
-function getClosestThumb(state, value) {
-  const distanceToFrom = Math.abs(value - state.from);
-  const distanceToTo = Math.abs(value - state.to);
-
-  return distanceToFrom <= distanceToTo ? 'from' : 'to'
-}
-
-function initRangeSlider(root, config, onChange) {
-  const elements = getElements(root);
-  let state = createState(config);
-
-  const arr = ['from', 'to'];
-
-  function commit(newState) {
-    state = newState;
-    render(elements, state, config);
-    if (onChange) onChange(state);
+    if (thumb === 'from') {
+      this.#state.from = RangeSlider.clamp(value, min, this.#state.to - minGap);
+    } else {
+      this.#state.to = RangeSlider.clamp(value, this.#state.from + minGap, max);
+    }
   }
 
-  function setValue(thumb, rawValue) {
-    commit(updateState(state, thumb, rawValue, config));
+  #setValue(thumb, rawValue) {
+    this.#applyValue(thumb, rawValue);
+    this.#update();
   }
 
-  arr.forEach((thumb) => {
-    elements.thumbs[thumb].setAttribute('aria-valuemin', config.min)
-    elements.thumbs[thumb].setAttribute('aria-valuemax', config.max)
-  })
+  #update() {
+    this.#render();
+    if (this.#onChange) this.#onChange(this.values);
+  }
 
-  arr.forEach((thumb) => {
-    const thumbElem = elements.thumbs[thumb];
+  #render() {
+    const { min, max } = this.#config;
+    const { from, to } = this.#state;
+    const { thumbs, fill, inputs } = this.#elements;
+    const fromPercent = RangeSlider.valueToPercent(from, min, max);
+    const toPercent = RangeSlider.valueToPercent(to, min, max);
 
-    thumbElem.addEventListener('pointerdown', (e) => {
+    thumbs.from.style.left = fromPercent + '%'
+    thumbs.to.style.left = toPercent + '%'
+
+    thumbs.from.style.zIndex = fromPercent > 50 ? '3' : ''
+
+    fill.style.left = fromPercent + '%'
+    fill.style.width = toPercent - fromPercent + '%'
+
+    inputs.from.value = from
+    inputs.to.value = to
+
+    thumbs.from.setAttribute("aria-valuenow", from)
+    thumbs.to.setAttribute("aria-valuenow", to)
+    }
+
+    #getValueFromPointer(event) {
+      const { min, max } = this.#config
+      const rect = this.#elements.track.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const percent = RangeSlider.clamp((x / rect.width) * 100, 0, 100);
+
+      return RangeSlider.percentToValue(percent, min, max);
+    }
+
+    #getClosestThumb(value) {
+      const distanceToFrom = Math.abs(value - this.#state.from);
+      const distanceToTo = Math.abs(value - this.#state.to);
+
+      return distanceToFrom <= distanceToTo ? 'from' : 'to'
+    }
+
+     #handleThumbPointerDown = (e) => {
+      const thumbElem = e.currentTarget;
       e.preventDefault();
       thumbElem.setPointerCapture(e.pointerId);
       thumbElem.classList.add('isActive');
       thumbElem.focus();
-    })
+    }
 
-    thumbElem.addEventListener('pointermove', (e) => {
+     #handleThumbPointerMove = (e) => {
+      const thumbElem = e.currentTarget;
       if (!thumbElem.hasPointerCapture(e.pointerId)) return;
 
-      setValue(thumb, getValueFromPointer(e, elements.track, config))
-    })
+      this.#setValue(thumbElem.dataset.thumb,
+     this.#getValueFromPointer(e)
+     )
+    }
 
-    thumbElem.addEventListener('pointerup', (e) => {
+    #handleThumbPointerUp = (e) => {
+      const thumbElem = e.currentTarget;
       thumbElem.releasePointerCapture(e.pointerId);
       thumbElem.classList.remove('isActive');
-    })
+    }
 
-    thumbElem.addEventListener('keydown', (e) => {
+    #handleThumbKeyDown = (e) => {
+      const thumb = e.currentTarget.dataset.thumb;
+      const { step } = this.#config;
       let delta = 0;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = config.step;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -config.step;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') delta = step;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') delta = -step;
       if (delta === 0) return;
 
       e.preventDefault();
-      setValue(thumb, state[thumb] + delta)
-    })
-   })
+      this.#setValue(thumb, this.#state[thumb] + delta)
+    }
 
-    elements.track.addEventListener('pointerdown', (e) => {
-      if (e.target !== elements.track && e.target !== elements.fill) return;
+    #handleTrackPointerDown = (e) => {
+      const { track, fill } = this.#elements;
+      if (e.target !== track && e.target !== fill) return;
 
-      const value = getValueFromPointer(e, elements.track, config);
-      setValue(getClosestThumb(state, value), value);
-  })
+      const value = this.#getValueFromPointer(e);
+      this.#setValue(this.#getClosestThumb(value), value);
+  }
 
-  arr.forEach((thumb) => {
-    const input = elements.inputs[thumb];
-    input.min = config.min;
-    input.max = config.max;
-    input.step = config.step;
-
-    input.addEventListener('change', () => {
+  #handleInputChange = (e) => {
+    const input = e.currentTarget;
     const number = Number(input.value);
     if (input.value === '' || Number.isNaN(number)) {
+      this.#render();
 
       return;
     }
-    setValue(thumb, number);
-  })
-})
-
-commit(state);
-
-return {
-  setValueValues: function(from, to) {
-    let next = createState(config);
-    next = updateState(next, 'to', to, config);
-    next = updateState(next, 'from', from, config);
-    commit(next)
+    this.#setValue(input.dataset.input, number);
   }
- }
+
+  #bindEvents() {
+    const { track, thumbs, inputs } = this.#elements;
+
+    for (const thumbElem of [thumbs.from, thumbs.to]) {
+      thumbElem.addEventListener('pointerdown', this.#handleThumbPointerDown);
+      thumbElem.addEventListener('pointermove', this.#handleThumbPointerMove);
+      thumbElem.addEventListener('pointerup', this.#handleThumbPointerUp);
+      thumbElem.addEventListener('keydown', this.#handleThumbKeyDown);
+    }
+
+    track.addEventListener('pointerdown', this.#handleTrackPointerDown);
+
+    for(const input of [inputs.from, inputs.to]) {
+      input.addEventListener('change', this.#handleInputChange);
+    }
+  }
+
+  #unbindEvents() {
+    const { track, thumbs, inputs } = this.#elements;
+
+    for (const thumbElem of [thumbs.from, thumbs.to]) {
+      thumbElem.removeEventListener('pointerdown', this.#handleThumbPointerDown);
+      thumbElem.removeEventListener('pointermove', this.#handleThumbPointerMove);
+      thumbElem.removeEventListener('pointerup', this.#handleThumbPointerUp);
+      thumbElem.removeEventListener('keydown', this.#handleThumbKeyDown);
+    }
+
+    track.removeEventListener('pointerdown', this.#handleTrackPointerDown);
+
+    for(const input of [inputs.from, inputs.to]) {
+      input.removeEventListener('change', this.#handleInputChange);
+    }
+  }
 }
 
-const output = document.querySelector('#result');
+const priceOutput = document.querySelector('#priceResult');
+const yearOutput = document.querySelector('#yearResult');
 
-const priceSlider = initRangeSlider(
-  document.querySelector('#price-slider'),
-  CONFIG,
-  function (values) {
-    output.textContent = values.from + ' - ' + values.to + ' грн.'
-  }
-)
+const priceSlider = new RangeSlider(document.querySelector('#priceSlider'), {
+  min: 0,
+  max: 10000,
+  step: 100,
+  minGap: 500,
+  onChange: (values) => {
+    priceOutput.textContent = values.from + ' -' + values.to + ' грн'
+  },
+});
+
+const yearSlider = new RangeSlider(document.querySelector('#yearSlider'), {
+  min: 1990,
+  max: 2026,
+  onChange: (values) => {
+    yearOutput.textContent = 
+    values.from === values.to
+    ? values.from + ' рік'
+    : values.from + ' - ' + values.to +  ' роки'
+  },
+});
