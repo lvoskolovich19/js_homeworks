@@ -1,0 +1,1 @@
+(function(){System.register([`./style-legacy-AERwfMtF.js`],function(e,t){return{setters:[function(e){}],execute:function(){}}})})();

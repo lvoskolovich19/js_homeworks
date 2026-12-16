@@ -1,0 +1,2 @@
+(function(){System.register([],function(e,t){var n;return{setters:[],execute:function(){n=document.createElement(`style`),n.textContent=`body{margin:40px;font-family:Arial,sans-serif}body h1{color:#2b6cb0}body nav a{color:#333;margin-right:15px}
+/*$vite$:1*/`,document.head.appendChild(n)}}})})();
